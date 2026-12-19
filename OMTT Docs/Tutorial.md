@@ -231,6 +231,7 @@ Triggers are special zones that trigger certain events when the car passes them.
 - Place it at the center point you want the trigger to be located at
 - Rotate it so its Z axis is upwards, its Y axis is forwards (along the direction the cars traveling through it are moving), and its X axis is right (compared to the direction the cars traveling through it are moving)
 - Scale it so that its Y size is ~3m, its Z size is 50m, and its X size fills the potential area a car could cross it from (barrier to barrier, typically)
+
 The possible and valid names for trigger cubes are as follows:
 - `TRG_START` (start-finish line for circuits or the start line for point-to-point tracks)
 - `TRG_CHECKPOINT1` (start of sector 2)
@@ -248,15 +249,17 @@ The possible and valid names for trigger cubes are as follows:
 - `TRG_DRSZONE1END` (end of DRS zone 1)
 - `TRG_DRSZONE2END` (end of DRS zone 2)
 - `TRG_DRSZONE3END` (end of DRS zone 3)
+
 After all required triggers have been set up, use the "Madness Triggers" export function to export them to `\Automobilista 2\Tracks\TrackName\physics\triggers.xml`.
 ## Step 5.4: Create and Export the AIW Data
 The AIW data serves the same purpose in Madness Engine games as it does in gMotor-based games (AMS1, rF2, rF1, GTR2, etc.): to define the waypoint graph used by the computer opponents. As the AIW system is internally point-based, the toolkit expects you to author a few meshes with ascending vertex indices along the path the computer opponents are to follow:
-- `SMS_AIW_CENTERLINE`: Defines the location of the individual waypoints forming the main path. Pay attention to the vertex indices; they should be ordered correctly counting up along the path, with no errors. To easily fix a disordered vertex series, convert the line mesh to a curve and back to a mesh. 
+- `SMS_AIW_CENTERLINE`: Defines the location of the individual waypoints forming the main path. Pay attention to the vertex indices; they should be ordered correctly counting up along the path, with no errors. To easily fix a disordered vertex series, convert the line mesh to a curve and back to a mesh. If the indices are flipped, convert it back to a curve, flip the curve's direction in edit mode with the right-click menu, then convert it back to a mesh and check again.
 - `SMS_AIW_PITLINE`: Defines the location of the individual waypoints forming the pit path. Same vertex index restrictions apply.
-
-In the added Madness AIW Params section of the Scene Properties panel, make sure to set the "Waypoint Span" distance to roughly the average distance between each waypoint vertex.
+- `SMS_AIW_GARAGELINE_0`, `_1`, `_2`, etc.: Optional; if present, defines the location of the individual waypoints forming the garage extension paths leading from the remote garage spots back to the pit path. Same vertex index restrictions apply.
 
 In toolkit versions v0.3.0 and greater, waypoint span is calculated automatically from the evaluated `SMS_AIW_CENTERLINE` mesh (the average distance between consecutive vertices along the path, including the closing segment). 
+
+In toolkit versions v0.2.0 and prior, make sure to set the "Waypoint Span" distance to roughly the average distance between each waypoint vertex in the Madness AIW Params section of the Scene Properties panel.
 
 A spacing of less than 3 meters between each waypoint can cause very strange AI driving behaviors, such as being overly cautious.
 ### Corner Data (Method 1)
@@ -302,13 +305,25 @@ A few objects are required to be created and placed correctly. These can be mesh
 - `SMS_AIW_PITBOX_0`: Pitstop location for each car. If `GARAGE_...B/C/etc` are used, multiple cars may stop in the same pitbox. Z up, Y forward, X right. Pitbox count is derived automatically from these objects.
 - `SMS_AIW_START_0`: Standing start spawn location for each car. Z up, Y forward, X right. Starting grid count is derived automatically from these objects.
 - `SMS_AIW_TELEPORT_0`: Rolling start spawn location for each car. Z up, Y forward, X right.
+- `SMS_AIW_SAFETYCAR`: Safety car pit spawn location. Z up, Y forward, X right.
 
-Optional AIW objects in Blender:
-- `SMS_AIW_RACINGLINE`: If present, is used to calculate the lateral racing line offset for the main path waypoints. Density and vertex index order does not matter for this line mesh.
-- `SMS_AIW_CUTLINE_LEFT/RIGHT` If present, is used to calculate the lateral track edge offset for the main path waypoints. Density and vertex index order does not matter for this line mesh. If not present, a default value of 5 meters of offset is used.
-- `SMS_AIW_WALLLINE_LEFT/RIGHT` If present, is used to calculate the lateral maximum offtrack position offset for the main path waypoints. Density and vertex index order does not matter for this line mesh. If not present, a default value of 10 meters of offset is used.
+More objects are required to make full use of the AIW system. These are meshes, like the main centerline and pit centerline, but their density and vertex index order does not matter. Not all of these need to be included; sane defaults are used when they are not present, but use of all is suggested for proper functionality of the AI.
+- `SMS_AIW_RACINGLINE`: If present, is used to calculate the lateral racing line offset for the main path waypoints. If not present, the racing line offset is written as 0, which can cause odd behavior in some cases (unusually fast AI cars).
+- `SMS_AIW_WETLINE`: If present, is used to calculate the wet line offset for the main path waypoints. If not present, the main racing line offset is used instead (wet line same as racing line).
+- `SMS_AIW_RACINGLINE_LOWSKILL`: If present, is used to calculate the offset for the low skill variant of the racing line for the main path waypoints. If not present, `wp_dry2` is omitted from the exported file.
+- `SMS_AIW_YIELDLINE`: If present, is used to calculate the blue flag/yield path line offset for the main path waypoints. If not present, `wp_dry3` is omitted from the exported file.
+- `SMS_AIW_CUTLINE_LEFT/RIGHT` If present, is used to calculate the lateral track edge offset for the main path waypoints. If not present, a default value of 6 meters of offset is used.
+- `SMS_AIW_WALLLINE_LEFT/RIGHT` If present, is used to calculate the lateral maximum offtrack position offset for the main path waypoints. If not present, a default value of 10 meters of offset is used.
+- `SMS_AIW_PIT_RACINGLINE`: If present, is used to calculate the lateral racing line offset for the pit path waypoints. If not present, the pit racing line offset is 0.
+- `SMS_AIW_PIT_WETLINE`: If present, is used to calculate the wet line offset for the pit path waypoints. If not present, the pit racing line offset is used instead (wet line same as pit racing line).
+- `SMS_AIW_PIT_CUTLINE_LEFT/RIGHT`: If present, is used to calculate the lateral track edge offset for the pit path waypoints. If not present, a default value of 6 meters of offset is used.
+- `SMS_AIW_PIT_WALLLINE_LEFT/RIGHT`: If present, is used to calculate the lateral maximum offtrack position offset for the pit path waypoints. If not present, a default value of 10 meters of offset is used.
+
+All these are matched by their exact name, so make sure there are no trailing characters after the objects' names, like `.001`; otherwise, they won't be correctly picked up.
 
 Once created, the AIW data can be exported using the "Madness AIW" export option to `Automobilista 2\Tracks\_data\aiw\TrackName.aiw`. Ensure the collection the AIW objects are part of is enabled (and that all its parents are enabled) before export.
+
+I am working on researching the alternate centerline system, which is used for rallycross tracks' start and joker paths, as well as for some legacy alternate lines on regular tracks, but research has not been completed and the implementation is only partial and not fully functional, so I haven't documented it yet.
 ## Step 5.5: Configure LiveTrack Weathering-In Data
 The Weathering-In Data consists of a sparse grid of cells with specific float and flag data determining how to initialize the LiveTrack system for the preset track states (puddles, rubber, etc.). Officially, this is done with a tool present in debug builds of the game (see https://www.youtube.com/watch?v=3yjgO0yylhc for an example of its usage), but since debug builds are not provided to the public, we must find an alternate way of synthesizing that data. 
 
@@ -333,6 +348,7 @@ The approach this toolkit takes is to use a Blender Geometry Nodes node tree to 
 	- `Height Range` and `Height Offset` determine the parameters used to perform the raycasts to evaluate the slope of the surfaces as used for puddle generation. Defaults are 50m and 100m, but these may need to be increased for tracks with more elevation change.
 	- `Water Blur Iterations` determines the amount of blurring steps performed to derive the low and high regions to place and avoid placing water. This will need to be adjusted for each track size and for changes in `Target Cell Count` as it is not spatially normalized.
 	- The remaining `Water` parameters are used to tune the resultant water map after the derivation of the low and high regions. 
+
 To preview the outputs at any step of the nodetree, you can use the Viewer system. To create a useful preview output node, start by holding Control and Shift and then left-clicking on the final `Transform Geometry` node in the `Rasterization` section of the LiveTrackRasterGenerator node tree to preview the raster grid, then Ctrl-Shift-left-clicking on the final node in the section you want to preview, such as the final `Multiply` node from the `Water` section to preview the water heightmap. 
 
 Those who are adept with Geometry Nodes, feel free to make modifications and improvements to the node tree for your own use; there are certainly things that can be improved in it, such as the rubber generator not fully considering braking zones.

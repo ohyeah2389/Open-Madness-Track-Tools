@@ -120,7 +120,7 @@ Most exporters have no options UI beyond the file browser.
 - Madness LiveTrack Cells `.gcl`
 	- No options
 - Madness AIW `.aiw`
-	- Export Options: racing line, cut lines, wall lines
+	- Export Options: racing line, wet line, low skill line, yield line, pit racing line, pit wet line, cut lines, wall lines
 - Madness Triggers `.xml`
 	- No options
 - Madness LiveTrack MRDF
