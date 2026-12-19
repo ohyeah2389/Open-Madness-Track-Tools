@@ -78,6 +78,36 @@ class AIWExporter(bpy.types.Operator, ExportHelper):
         default=True,
     )  # type: ignore
 
+    export_wet_line: bpy.props.BoolProperty(
+        name="Export Wet Line",
+        description="Export wet line offsets",
+        default=True,
+    )  # type: ignore
+
+    export_lowskill_line: bpy.props.BoolProperty(
+        name="Export Low Skill Line",
+        description="Export dry2 / lowskill line offsets",
+        default=True,
+    )  # type: ignore
+
+    export_yield_line: bpy.props.BoolProperty(
+        name="Export Yield Line",
+        description="Export dry3 / yield line offsets",
+        default=True,
+    )  # type: ignore
+
+    export_pit_racing_line: bpy.props.BoolProperty(
+        name="Export Pit Racing Line",
+        description="Export pit racing line offsets",
+        default=True,
+    )  # type: ignore
+
+    export_pit_wet_line: bpy.props.BoolProperty(
+        name="Export Pit Wet Line",
+        description="Export pit wet line offsets",
+        default=True,
+    )  # type: ignore
+
     def execute(self, context):
         try:
             export_result = export_aiw(
@@ -86,6 +116,11 @@ class AIWExporter(bpy.types.Operator, ExportHelper):
                 self.export_cut_lines,
                 self.export_wall_lines,
                 self.export_racing_line,
+                self.export_wet_line,
+                self.export_lowskill_line,
+                self.export_yield_line,
+                self.export_pit_racing_line,
+                self.export_pit_wet_line,
             )
             self.report({"INFO"}, f"AIW exported successfully to {self.filepath}")
             warnings = export_result.get("warnings", {}) if isinstance(export_result, dict) else {}
@@ -109,11 +144,27 @@ class AIWExporter(bpy.types.Operator, ExportHelper):
         layout.label(text="Export Options:")
         col = layout.column(align=True)
         col.prop(self, "export_racing_line")
+        col.prop(self, "export_wet_line")
+        col.prop(self, "export_lowskill_line")
+        col.prop(self, "export_yield_line")
+        col.prop(self, "export_pit_racing_line")
+        col.prop(self, "export_pit_wet_line")
         col.prop(self, "export_cut_lines")
         col.prop(self, "export_wall_lines")
 
 
-def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wall_lines: bool = True, export_racing_line: bool = True):
+def export_aiw(
+    context,
+    filepath: str,
+    export_cut_lines: bool = True,
+    export_wall_lines: bool = True,
+    export_racing_line: bool = True,
+    export_wet_line: bool = True,
+    export_lowskill_line: bool = True,
+    export_yield_line: bool = True,
+    export_pit_racing_line: bool = True,
+    export_pit_wet_line: bool = True,
+):
     """Main AIW export function."""
     scene = context.scene
 
@@ -131,11 +182,20 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     # Collect waypoint objects
     centerline_obj = None
     racing_line_obj = None
+    wet_line_obj = None
+    lowskill_line_obj = None
+    yield_line_obj = None
     cut_line_left_obj = None
     cut_line_right_obj = None
     wall_line_left_obj = None
     wall_line_right_obj = None
     pit_line_obj = None
+    pit_racing_line_obj = None
+    pit_wet_line_obj = None
+    pit_cut_line_left_obj = None
+    pit_cut_line_right_obj = None
+    pit_wall_line_left_obj = None
+    pit_wall_line_right_obj = None
     alt_line_objects = {}
     garage_line_objects = {}
 
@@ -156,6 +216,12 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
             centerline_obj = obj
         elif name == "SMS_AIW_RACINGLINE":
             racing_line_obj = obj
+        elif name == "SMS_AIW_WETLINE":
+            wet_line_obj = obj
+        elif name == "SMS_AIW_RACINGLINE_LOWSKILL":
+            lowskill_line_obj = obj
+        elif name == "SMS_AIW_YIELDLINE":
+            yield_line_obj = obj
         elif name == "SMS_AIW_CUTLINE_LEFT":
             cut_line_left_obj = obj
         elif name == "SMS_AIW_CUTLINE_RIGHT":
@@ -164,8 +230,20 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
             wall_line_left_obj = obj
         elif name == "SMS_AIW_WALLLINE_RIGHT":
             wall_line_right_obj = obj
-        elif name.startswith("SMS_AIW_PITLINE"):
+        elif name == "SMS_AIW_PITLINE":
             pit_line_obj = obj
+        elif name == "SMS_AIW_PIT_RACINGLINE":
+            pit_racing_line_obj = obj
+        elif name == "SMS_AIW_PIT_WETLINE":
+            pit_wet_line_obj = obj
+        elif name == "SMS_AIW_PIT_CUTLINE_LEFT":
+            pit_cut_line_left_obj = obj
+        elif name == "SMS_AIW_PIT_CUTLINE_RIGHT":
+            pit_cut_line_right_obj = obj
+        elif name == "SMS_AIW_PIT_WALLLINE_LEFT":
+            pit_wall_line_left_obj = obj
+        elif name == "SMS_AIW_PIT_WALLLINE_RIGHT":
+            pit_wall_line_right_obj = obj
         elif name.startswith("SMS_AIW_ALTLINE_"):
             # Extract alt line number
             alt_num = name.split("_")[-1]
@@ -198,17 +276,29 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     all_waypoints = []
     racing_waypoints = []
     pit_waypoints = []
+    racing_for_export = racing_line_obj if export_racing_line else None
+    wet_for_export = wet_line_obj if export_wet_line else None
+    lowskill_for_export = lowskill_line_obj if export_lowskill_line else None
+    yield_for_export = yield_line_obj if export_yield_line else None
+    pit_racing_for_export = pit_racing_line_obj if export_pit_racing_line else None
+    pit_wet_for_export = pit_wet_line_obj if export_pit_wet_line else None
+    emit_dry2 = lowskill_for_export is not None
+    emit_dry3 = yield_for_export is not None
+    unset_time = 340282346638528859811704183484516925440.0
 
     # Main racing line (branch_id 0) - use centerline for positions
     if centerline_obj:
         racing_waypoints = WaypointProcessor.process_centerline_waypoints(
             centerline_obj,
-            racing_line_obj if export_racing_line else None,
+            racing_for_export,
             cut_line_left_obj if export_cut_lines else None,
             cut_line_right_obj if export_cut_lines else None,
             wall_line_left_obj if export_wall_lines else None,
             wall_line_right_obj if export_wall_lines else None,
             0,
+            lowskill_for_export,
+            yield_for_export,
+            wet_for_export,
         )
         all_waypoints.extend(racing_waypoints)
 
@@ -216,6 +306,16 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     if pit_line_obj:
         pit_waypoints = WaypointProcessor.process_waypoint_line(
             pit_line_obj, 1
+        )
+        WaypointProcessor.apply_pit_geometry(
+            pit_line_obj,
+            pit_waypoints,
+            pit_racing_for_export,
+            pit_cut_line_left_obj,
+            pit_cut_line_right_obj,
+            pit_wall_line_left_obj,
+            pit_wall_line_right_obj,
+            pit_wet_for_export,
         )
         all_waypoints.extend(pit_waypoints)
 
@@ -231,6 +331,10 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
             alt_line_objects[alt_id],
             branch_id,
         )
+        for alt_wp in alt_waypoints:
+            alt_wp.path = (alt_wp.path[0], 0.0)
+            alt_wp.dry2 = 0.0
+            alt_wp.dry3 = 0.0
         all_waypoints.extend(alt_waypoints)
 
     # Garage extension lines (also branch_id 1, flagged by PitExtensionsStart/End)
@@ -737,6 +841,8 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
         use_line_blend_speed=1,
         pit_extensions_start=pit_extensions_start,
         pit_extensions_end=pit_extensions_end,
+        times_dry2=unset_time if emit_dry2 else None,
+        times_dry3=unset_time if emit_dry3 else None,
     )
 
     # Create track data
@@ -748,6 +854,8 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
         pit_spots=pit_spots,
         waypoints=all_waypoints,
         waypoint_metadata=waypoint_metadata,
+        emit_dry2=emit_dry2,
+        emit_dry3=emit_dry3,
     )
 
     # Export to file

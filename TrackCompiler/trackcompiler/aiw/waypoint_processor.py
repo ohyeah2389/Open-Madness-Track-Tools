@@ -53,7 +53,10 @@ class WaypointProcessor:
         wall_line_left_obj: bpy.types.Object = None,
         wall_line_right_obj: bpy.types.Object = None,
         branch_id: int = 0,
-    ) -> List[parser.Waypoint]:
+        lowskill_line_obj: bpy.types.Object = None,
+        yield_line_obj: bpy.types.Object = None,
+        wet_line_obj: bpy.types.Object = None,
+    ) -> List[models.Waypoint]:
         """Process centerline waypoints with lateral offset calculations."""
         if not centerline_obj or centerline_obj.type != "MESH":
             return []
@@ -75,7 +78,10 @@ class WaypointProcessor:
                 cut_line_right_obj,
                 wall_line_left_obj,
                 wall_line_right_obj,
-                centerline_vertices
+                centerline_vertices,
+                lowskill_line_obj,
+                yield_line_obj,
+                wet_line_obj,
             )
 
             # Calculate forward direction
@@ -115,12 +121,9 @@ class WaypointProcessor:
             dwidth = lateral_data['dwidth']
             groove_lat = 0.0
             path_0 = lateral_data['racing_offset']  # Racing line offset goes in path[0]
-
-            # Other attributes - update path[0] with racing line offset
-            original_path = WaypointProcessor.get_waypoint_tuple_attribute(
-                centerline_obj, "path", (0.0, 0.0), i
-            )
-            path = (path_0, original_path[1])  # Keep wet line offset as-is
+            path = (path_0, lateral_data['wet_offset'])
+            dry2 = lateral_data['dry2_offset']
+            dry3 = lateral_data['dry3_offset']
             galpha = WaypointProcessor.get_waypoint_attribute(centerline_obj, "galpha", 0.0, i)
 
             # Score (sector, lap distance) - calculate lap distance
@@ -191,6 +194,8 @@ class WaypointProcessor:
                 corner_type=corner_type,
                 corner_state=corner_state,
                 wp_ptrs=wp_ptrs,
+                dry2=dry2,
+                dry3=dry3,
             )
             waypoints.append(waypoint)
 
@@ -251,16 +256,24 @@ class WaypointProcessor:
         cut_line_right_obj: bpy.types.Object = None,
         wall_line_left_obj: bpy.types.Object = None,
         wall_line_right_obj: bpy.types.Object = None,
-        centerline_vertices: List[np.ndarray] = None
+        centerline_vertices: List[np.ndarray] = None,
+        lowskill_line_obj: bpy.types.Object = None,
+        yield_line_obj: bpy.types.Object = None,
+        wet_line_obj: bpy.types.Object = None,
+        default_width: float = 6.0,
+        default_dwidth: float = 10.0,
     ) -> Dict[str, Any]:
         """Calculate lateral offsets from centerline to various track geometry lines."""
 
         # Default values
         racing_offset = 0.0
-        width_left = 6.0
-        width_right = 6.0
-        dwidth_left = 10.0
-        dwidth_right = 10.0
+        dry2_offset = 0.0
+        dry3_offset = 0.0
+        wet_offset = 0.0
+        width_left = default_width
+        width_right = default_width
+        dwidth_left = default_dwidth
+        dwidth_right = default_dwidth
 
         # Calculate racing_offset (distance from centerline to racing line)
         if racing_line_obj:
@@ -269,6 +282,30 @@ class WaypointProcessor:
             )
             if racing_distance is not None:
                 racing_offset = racing_distance
+
+        if lowskill_line_obj:
+            dry2_distance = WaypointProcessor._calculate_lateral_distance(
+                centerline_pos, lowskill_line_obj, centerline_vertices
+            )
+            if dry2_distance is not None:
+                dry2_offset = dry2_distance
+
+        if yield_line_obj:
+            dry3_distance = WaypointProcessor._calculate_lateral_distance(
+                centerline_pos, yield_line_obj, centerline_vertices
+            )
+            if dry3_distance is not None:
+                dry3_offset = dry3_distance
+
+        wet_source = wet_line_obj if wet_line_obj else racing_line_obj
+        if wet_source:
+            wet_distance = WaypointProcessor._calculate_lateral_distance(
+                centerline_pos, wet_source, centerline_vertices
+            )
+            if wet_distance is not None:
+                wet_offset = wet_distance
+        else:
+            wet_offset = racing_offset
 
         # Calculate width (distance from centerline to cut lines)
         if cut_line_left_obj:
@@ -302,6 +339,9 @@ class WaypointProcessor:
 
         return {
             'racing_offset': racing_offset,
+            'dry2_offset': dry2_offset,
+            'dry3_offset': dry3_offset,
+            'wet_offset': wet_offset,
             'width': (width_left, width_right),
             'dwidth': (dwidth_left, dwidth_right)
         }
@@ -778,3 +818,45 @@ class WaypointProcessor:
             waypoints.append(waypoint)
 
         return waypoints
+
+    @staticmethod
+    def apply_pit_geometry(
+        pit_line_obj: bpy.types.Object,
+        waypoints: List[models.Waypoint],
+        racing_line_obj: bpy.types.Object = None,
+        cut_line_left_obj: bpy.types.Object = None,
+        cut_line_right_obj: bpy.types.Object = None,
+        wall_line_left_obj: bpy.types.Object = None,
+        wall_line_right_obj: bpy.types.Object = None,
+        wet_line_obj: bpy.types.Object = None,
+    ) -> None:
+        """Project pit cut/wall/racing/wet lines onto pit waypoints."""
+        vertices = WaypointProcessor._get_ordered_vertices(pit_line_obj)
+        for i, waypoint in enumerate(waypoints):
+            if i >= len(vertices):
+                break
+            lateral = WaypointProcessor._calculate_lateral_offsets(
+                vertices[i],
+                racing_line_obj,
+                cut_line_left_obj,
+                cut_line_right_obj,
+                wall_line_left_obj,
+                wall_line_right_obj,
+                vertices,
+                None,
+                None,
+                wet_line_obj,
+            )
+            if cut_line_left_obj or cut_line_right_obj:
+                width_left = lateral['width'][0] if cut_line_left_obj else waypoint.width[0]
+                width_right = lateral['width'][1] if cut_line_right_obj else waypoint.width[1]
+                waypoint.width = (width_left, width_right)
+            if wall_line_left_obj or wall_line_right_obj:
+                dwidth_left = lateral['dwidth'][0] if wall_line_left_obj else waypoint.dwidth[0]
+                dwidth_right = lateral['dwidth'][1] if wall_line_right_obj else waypoint.dwidth[1]
+                waypoint.dwidth = (dwidth_left, dwidth_right)
+            dry = lateral['racing_offset'] if racing_line_obj else 0.0
+            wet = lateral['wet_offset'] if wet_line_obj else dry
+            waypoint.path = (dry, wet)
+            waypoint.dry2 = 0.0
+            waypoint.dry3 = 0.0

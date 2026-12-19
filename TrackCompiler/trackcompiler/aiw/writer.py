@@ -122,6 +122,10 @@ def write_aiw_file(track_data: models.TrackData, filepath: str):
             f.write(f"PitExtensionsStart={meta.pit_extensions_start}\n")
             f.write(f"PitExtensionsEnd={meta.pit_extensions_end}\n")
         f.write(f"times=({meta.times[0]:.4f},{meta.times[1]:.4f})\n")
+        if meta.times_dry2 is not None:
+            f.write(f"timesDry2=({meta.times_dry2:.4f})\n")
+        if meta.times_dry3 is not None:
+            f.write(f"timesDry3=({meta.times_dry3:.4f})\n")
         f.write(f"number_waypoints={meta.number_waypoints}\n")
         f.write(f"lap_length={meta.lap_length:.6f}\n")
         f.write(f"sector_1_length={meta.sector_1_length:.6f}\n")
@@ -165,6 +169,10 @@ def write_aiw_file(track_data: models.TrackData, filepath: str):
             f.write(f"wp_width=({waypoint.width[0]:.3f},{waypoint.width[1]:.3f})\n")
             f.write(f"wp_dwidth=({waypoint.dwidth[0]:.3f},{waypoint.dwidth[1]:.3f})\n")
             f.write(f"wp_path=({waypoint.path[0]:.4f},{waypoint.path[1]:.4f})\n")
+            if track_data.emit_dry2:
+                f.write(f"wp_dry2=({waypoint.dry2:.4f})\n")
+            if track_data.emit_dry3:
+                f.write(f"wp_dry3=({waypoint.dry3:.4f})\n")
             f.write(f"wp_galpha=({waypoint.galpha:.4f})\n")
             f.write(f"wp_score=({waypoint.score[0]},{waypoint.score[1]:.3f})\n")
             f.write(f"wp_groove_lat=({waypoint.groove_lat:.6f})\n")
