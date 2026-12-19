@@ -4,7 +4,7 @@ import bpy # type: ignore
 import bmesh # type: ignore
 import numpy as np
 from typing import List, Dict, Any
-from . import parser
+from . import models
 from .utils import convert_coords_to_madness, calculate_perpendicular
 
 
@@ -171,12 +171,12 @@ class WaypointProcessor:
             )  # alt_next and branch_merge to be calculated later
 
             # Create waypoint
-            waypoint = parser.Waypoint(
+            waypoint = models.Waypoint(
                 index=i,
-                position=parser.Position(
+                position=models.Position(
                     madness_pos[0], madness_pos[1], madness_pos[2]
                 ),
-                perpendicular=parser.Orientation(
+                perpendicular=models.Orientation(
                     perpendicular[0], perpendicular[1], perpendicular[2]
                 ),
                 width=width,
@@ -616,7 +616,7 @@ class WaypointProcessor:
     @staticmethod
     def process_waypoint_line(
         mesh_obj: bpy.types.Object, branch_id: int
-    ) -> List[parser.Waypoint]:
+    ) -> List[models.Waypoint]:
         """Process vertices of a mesh object into waypoint data."""
         if not mesh_obj or mesh_obj.type != "MESH":
             return []
@@ -754,12 +754,12 @@ class WaypointProcessor:
             )  # alt_next and branch_merge to be calculated later
 
             # Create waypoint
-            waypoint = parser.Waypoint(
+            waypoint = models.Waypoint(
                 index=i,
-                position=parser.Position(
+                position=models.Position(
                     madness_pos[0], madness_pos[1], madness_pos[2]
                 ),
-                perpendicular=parser.Orientation(
+                perpendicular=models.Orientation(
                     perpendicular[0], perpendicular[1], perpendicular[2]
                 ),
                 width=width,

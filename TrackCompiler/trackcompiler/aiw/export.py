@@ -5,7 +5,7 @@ import mathutils  # type: ignore
 import numpy as np
 from bpy.props import StringProperty, PointerProperty  # type: ignore
 from bpy_extras.io_utils import ExportHelper  # type: ignore
-from . import parser
+from . import models
 from .ui import AIW_PT_ScenePanel
 from .corner_markers import apply_corner_markers
 from .waypoint_processor import WaypointProcessor
@@ -38,7 +38,7 @@ def _garage_poses_for_team(garage_objects, team_index):
         garage_forward = np.array(garage_matrix.to_3x3() @ mathutils.Vector([0, 1, 0]))
         garage_madness_forward = convert_coords_to_madness(garage_forward)
         positions.append(
-            parser.Position(garage_location[0], garage_location[1], garage_location[2])
+            models.Position(garage_location[0], garage_location[1], garage_location[2])
         )
         orientations.append(calculate_euler_orientation(garage_madness_forward))
     return positions, orientations
@@ -566,9 +566,9 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
 
         orientation = calculate_euler_orientation(madness_forward)
 
-        grid_spot = parser.GridSpot(
+        grid_spot = models.GridSpot(
             index=grid_index,  # Use parsed index from name
-            position=parser.Position(location[0], location[1], location[2]),
+            position=models.Position(location[0], location[1], location[2]),
             orientation=orientation,
         )
         grid_spots.append(grid_spot)
@@ -594,9 +594,9 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
 
         orientation = calculate_euler_orientation(madness_forward)
 
-        teleport_spot = parser.TeleportSpot(
+        teleport_spot = models.TeleportSpot(
             index=teleport_index,  # Use parsed index from name
-            position=parser.Position(location[0], location[1], location[2]),
+            position=models.Position(location[0], location[1], location[2]),
             orientation=orientation,
         )
         teleport_spots.append(teleport_spot)
@@ -627,10 +627,10 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
             garage_objects, team_index
         )
 
-        pit_spot = parser.PitSpot(
+        pit_spot = models.PitSpot(
             team_index=team_index,
             left_handed=aiw_props.track_features.left_handed_pits,  # Use scene setting
-            position=parser.Position(location[0], location[1], location[2]),
+            position=models.Position(location[0], location[1], location[2]),
             orientation=orientation,
             garage_positions=garage_positions,
             garage_orientations=garage_orientations,
@@ -651,10 +651,10 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
             garage_objects, 63
         )
 
-        safety_car_pit_spot = parser.PitSpot(
+        safety_car_pit_spot = models.PitSpot(
             team_index=63,  # Safety car is always team index 63
             left_handed=aiw_props.track_features.left_handed_pits,  # Use scene setting
-            position=parser.Position(location[0], location[1], location[2]),
+            position=models.Position(location[0], location[1], location[2]),
             orientation=orientation,
             garage_positions=garage_positions,
             garage_orientations=garage_orientations,
@@ -664,7 +664,7 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     garage_spots = max((len(ps.garage_positions) for ps in pit_spots), default=0)
 
     # Create track features
-    features = parser.TrackFeatures(
+    features = models.TrackFeatures(
         waypoint_span=waypoint_span,
         pitlanes=aiw_props.track_features.pitlanes,
         starting_grid=len(grid_spots),
@@ -692,7 +692,7 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     # Create rolling starts
     rolling_starts = []
     for rs in aiw_props.rolling_starts:
-        rolling_start = parser.RollingStart(
+        rolling_start = models.RollingStart(
             race_type=rs.race_type,
             distance_behind_grid=rs.distance_behind_grid,
             distance_between_rows=rs.distance_between_rows,
@@ -709,7 +709,7 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
         pit_extensions_end = garage_waypoint_lines[-1][-1].index
 
     # Create waypoint metadata
-    waypoint_metadata = parser.WaypointMetadata(
+    waypoint_metadata = models.WaypointMetadata(
         trackstate=467,  # Default
         times=(
             340282346638528859811704183484516925440.0000,
@@ -740,7 +740,7 @@ def export_aiw(context, filepath: str, export_cut_lines: bool = True, export_wal
     )
 
     # Create track data
-    track_data = parser.TrackData(
+    track_data = models.TrackData(
         features=features,
         grid_spots=grid_spots,
         rolling_starts=rolling_starts,

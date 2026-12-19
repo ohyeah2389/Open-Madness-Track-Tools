@@ -1,7 +1,7 @@
-from . import parser
+from . import models
 
 
-def write_aiw_file(track_data: parser.TrackData, filepath: str):
+def write_aiw_file(track_data: models.TrackData, filepath: str):
     """Writes AIW file with standard Madness AIW format."""
     with open(filepath, "w", encoding="utf-8") as f:
         # Write Features section
