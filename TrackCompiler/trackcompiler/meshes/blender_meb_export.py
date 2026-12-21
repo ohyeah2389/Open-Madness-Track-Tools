@@ -22,6 +22,53 @@ except ImportError:
 from .meb_writer import BoundingInfo, write_meb_file
 from ..utils import effective_materials_for_object, sanitize
 
+# Combined meshes join Color Attributes by name, type, and domain.
+_JOIN_COLOR_NAME = "Attribute"
+
+
+def read_mesh_loop_colors(mesh) -> np.ndarray:
+    """Returns sRGB colors, per-loop, from the first Color Attribute in the list.
+
+    POINT attributes are expanded onto loops; missing color data falls back to being opaque white.
+    """
+    loop_count = len(mesh.loops)
+    white = np.ones((loop_count, 4), dtype=np.float32)
+    color_attributes = getattr(mesh, "color_attributes", None)
+    if not color_attributes:
+        return white
+
+    attr = color_attributes[0]
+    count = len(attr.data)
+    if count == 0:
+        return white
+
+    buf = np.empty(count * 4, dtype=np.float32)
+    attr.data.foreach_get("color_srgb", buf)
+    colors = np.clip(buf.reshape(-1, 4), 0.0, 1.0)
+
+    if attr.domain == "POINT":
+        if count != len(mesh.vertices):
+            return white
+        loop_vertex_index = np.empty(loop_count, dtype=np.int32)
+        mesh.loops.foreach_get("vertex_index", loop_vertex_index)
+        return colors[loop_vertex_index]
+
+    if count != loop_count:
+        return white
+    return colors
+
+
+def convert_mesh_colors_for_join(mesh) -> None:
+    """Rewrite color data to one BYTE_COLOR Face Corner layer so bmesh joins keep it."""
+    if not getattr(mesh, "color_attributes", None):
+        return
+
+    loop_colors = read_mesh_loop_colors(mesh)
+    while mesh.color_attributes:
+        mesh.color_attributes.remove(mesh.color_attributes[0])
+    dest = mesh.color_attributes.new(_JOIN_COLOR_NAME, "BYTE_COLOR", "CORNER")
+    dest.data.foreach_set("color_srgb", np.ascontiguousarray(loop_colors.reshape(-1)))
+
 
 @contextmanager
 def _skip_viewport_disabled_modifiers(obj):
@@ -256,14 +303,8 @@ def extract_mesh_data_from_blender(
         loop_normals_all = loop_normals_all.reshape(-1, 3)
         loop_normals = loop_normals_all[loop_indices]
 
-        # Loop colors (RGBA).
-        if eval_mesh.vertex_colors:
-            color_data_all = np.empty(len(eval_mesh.loops) * 4, dtype=np.float32)
-            eval_mesh.vertex_colors[0].data.foreach_get("color", color_data_all)
-            color_data_all = color_data_all.reshape(-1, 4)
-            loop_colors = color_data_all[loop_indices].copy()
-        else:
-            loop_colors = np.ones((len(loop_indices), 4), dtype=np.float32)
+        # Loop colors (RGBA, sRGB) from the first Color Attribute.
+        loop_colors = read_mesh_loop_colors(eval_mesh)[loop_indices].copy()
 
         # Gather UV layers once per source layer.
         source_uv_per_loop = {}

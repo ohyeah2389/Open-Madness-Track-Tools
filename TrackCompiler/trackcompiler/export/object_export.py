@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from ..utils.coordinate_transforms import decompose_matrix
 from ..utils import effective_materials_for_object, sanitize
 from ..settings.userflags import DEFAULT_USERFLAGS
+from ..meshes.blender_meb_export import convert_mesh_colors_for_join
 
 TEMP_EXPORT_TAG = "_omtt_temp_export"
 TEMP_EXPORT_PREFIXES = ("TEMP_MESH", "TEMP_CURVE_MESH", "TEMP_COMBINED")
@@ -181,6 +182,7 @@ def combine_objects_into_mesh(
                     bpy.data.meshes.remove(mesh_data)
                 continue
             tag_temp_export_datablock(mesh_data)
+            convert_mesh_colors_for_join(mesh_data)
 
             if bake_world_transform:
                 # Bake world transform into vertex positions so merged object can stay at identity.
