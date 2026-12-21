@@ -3,7 +3,7 @@ bl_info = {
     "author": "ohyeah2389",
     "description": "Implements export of Madness Engine (AMS2/PC2) track data files of various types.",
     "blender": (4, 0, 0),
-    "version": (0, 1, 0),
+    "version": (0, 3, 0),
     "location": "File > Export",
     "warning": "",
     "category": "Import-Export",
