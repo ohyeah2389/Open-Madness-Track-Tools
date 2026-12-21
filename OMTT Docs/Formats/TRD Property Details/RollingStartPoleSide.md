@@ -2,12 +2,12 @@
 
 **Type:** U32
 
-**Appears in:** 140 TRD file(s) out of 248
+**Appears in:** 156 TRD file(s) out of 266
 
 **Unique values found:** 2
 
 ## Values
 
-- `0` (110)
-- `1` (30)
+- `0` (121)
+- `1` (35)
 

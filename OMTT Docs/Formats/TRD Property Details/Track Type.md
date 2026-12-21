@@ -2,15 +2,15 @@
 
 **Type:** String
 
-**Appears in:** 248 TRD file(s) out of 248
+**Appears in:** 266 TRD file(s) out of 266
 
 **Unique values found:** 5
 
 ## Values
 
-- `Circuit` (204)
+- `Circuit` (220)
 - `Kart` (21)
-- `Oval` (8)
+- `Oval` (10)
 - `Point to Point` (5)
 - `Rallycross` (10)
 

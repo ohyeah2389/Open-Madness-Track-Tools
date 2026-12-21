@@ -2,15 +2,15 @@
 
 **Type:** F32
 
-**Appears in:** 248 TRD file(s) out of 248
+**Appears in:** 266 TRD file(s) out of 266
 
 **Unique values found:** 5
 
 ## Values
 
-- `0` (155)
-- `0.0` (88)
+- `0` (161)
+- `0.0` (98)
 - `1.9` (1)
-- `130` (3)
+- `130` (5)
 - `32.8` (1)
 

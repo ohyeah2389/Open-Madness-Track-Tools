@@ -2,18 +2,18 @@
 
 **Type:** String
 
-**Appears in:** 234 TRD file(s) out of 248
+**Appears in:** 252 TRD file(s) out of 266
 
 **Unique values found:** 9
 
 ## Values
 
-- `Grade1` (24)
-- `Grade2` (52)
-- `Grade3` (65)
+- `Grade1` (28)
+- `Grade2` (58)
+- `Grade3` (68)
 - `Grade4` (10)
-- `Historic` (44)
-- `Oval` (7)
+- `Historic` (47)
+- `Oval` (9)
 - `Rallycross` (7)
 - `Temp` (4)
 - `kart` (21)

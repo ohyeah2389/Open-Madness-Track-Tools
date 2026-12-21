@@ -2,12 +2,12 @@
 
 **Type:** Bool
 
-**Appears in:** 248 TRD file(s) out of 248
+**Appears in:** 266 TRD file(s) out of 266
 
 **Unique values found:** 2
 
 ## Values
 
 - `false` (5)
-- `true` (243)
+- `true` (261)
 

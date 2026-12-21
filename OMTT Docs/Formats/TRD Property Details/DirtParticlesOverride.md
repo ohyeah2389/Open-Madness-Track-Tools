@@ -2,14 +2,14 @@
 
 **Type:** String
 
-**Appears in:** 62 TRD file(s) out of 248
+**Appears in:** 66 TRD file(s) out of 266
 
 **Unique values found:** 4
 
 ## Values
 
-- `Brown` (11)
+- `Brown` (12)
 - `Grey` (4)
-- `LightBrown` (15)
-- `Red` (32)
+- `LightBrown` (17)
+- `Red` (33)
 

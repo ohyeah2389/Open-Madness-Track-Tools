@@ -28,10 +28,14 @@ Below is a list of every known assignable property found in AMS2's stock TRD fil
 	- Controls how fast the AI drives on the AI spline from the pit exit to the main spline connection point.
 - [[AI drift score max]]
 - [[AI drift score min]]
+- [[AIAggroOddsScalar]]
+- [[AIAggroSlipScalar]]
 - [[AIDirtyAirBehaviourEnabled]]
 - [[AIDisableCorridorsReductionAgainstHuman]]
 - [[AIDisableCorridorsReductionAgainstLapped]]
 - [[AIOvertakeInsideEnabled]]
+- [[AIPitStopEstimationTimeScalar]]
+- [[AIScalarForFuelLaptimeLoss]]
 - [[AIW Override]]
 - [[AIWidthScalarToReduceCorridors]]
 - [[AIWidthScalarToReduceCorridorsFullThrottle]]
@@ -92,6 +96,9 @@ Below is a list of every known assignable property found in AMS2's stock TRD fil
 	- May be used for tracks with pitlanes like Spa's endurance combined pits?
 - [[Max AI participants]]
 	- Max number of opponents that can race on the track (minus 1 for the player). Should be equal to the number of starting grid/pit garage spots in the AIW minus 1. 
+- [[MaxPuddleDepthDriven]]
+- [[MaxPuddleDepthOffroad]]
+- [[MaxPuddleDepthRoad]]
 - [[Name]]
 	- Internal name ID for the track (`Adelaide_Historic`, `Fontana_OVAL`, etc.). Does not appear in the UI.
 - [[Number Of Turns]]
@@ -155,6 +162,8 @@ Below is a list of every known assignable property found in AMS2's stock TRD fil
 - [[Track Properties File]]
 - [[Track Surface]]
 	- The racing surface type the track is mainly composed of (`Tarmac` or `Mud`).
+- [[Track Surface Abrasiveness]]
+- [[Track Surface Grip]]
 - [[Track Type]]
 	- The general format of the track (`Circuit`, `Point to Point`, `Oval`, etc.)
 - [[TrackCentre]]
@@ -163,6 +172,8 @@ Below is a list of every known assignable property found in AMS2's stock TRD fil
 	- Racing category of the track, such as `Grade1`, `Historic`, etc.
 - [[TrackName]]
 	- The name of the track displayed in the UI. Stock game tracks use this to look up a "pretty name" in the game's translation files; for custom tracks, use spaces instead of underscores to display a "pretty name" in the UI.
+- [[TrackTempHardTyre]]
+- [[TrackTempMediumTyre]]
 - [[Track_Altitude]]
 	- Altitude offset in meters of the scene origin.
 - [[Track_Climate]]
@@ -179,6 +190,7 @@ Below is a list of every known assignable property found in AMS2's stock TRD fil
 	- UTC time zone of the track (`-5`, `+10.5`, etc.)
 - [[Track_Variation]]
 	- Similar to [[Name]], unique per track layout?
+- [[TyreWearScalar]]
 - [[Uses Reflection Flag]]
 - [[Weather Weights]]
 	- Comma-separated values defining the probabilities of encountering each weather type, in order, paired with the [[Allowed Weather]] list.

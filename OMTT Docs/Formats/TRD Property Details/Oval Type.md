@@ -2,17 +2,18 @@
 
 **Type:** U32
 
-**Appears in:** 40 TRD file(s) out of 248
+**Appears in:** 76 TRD file(s) out of 266
 
-**Unique values found:** 5
+**Unique values found:** 6
 
 ## Values
 
-- `0` (13)
+- `0` (14)
 - `2` (2)
-- `3` (20)
-- `5` (3)
-- `6` (2)
+- `3` (27)
+- `5` (4)
+- `6` (3)
+- `7` (29)
 
 Format:
 0. normal non-oval tracks
@@ -22,4 +23,4 @@ Format:
 4. restrictor plate oval tracks  
 5. speedway oval tracks  
 6. super speedway oval tracks  
-7. high downforce non-oval tracks (note: to be implemented)
+7. high downforce non-oval tracks
